@@ -101,7 +101,7 @@ func buildQuery(
 		args = append(args, filter.To.UTC())
 	}
 
-	query.WriteString(" ORDER BY recorded_at")
+	query.WriteString(" ORDER BY recorded_at DESC")
 
 	if filter.Limit > 0 {
 		query.WriteString(" LIMIT ?")
