@@ -5,6 +5,14 @@ type ConnectDeviceRes interface {
 	connectDeviceRes()
 }
 
+type GetDeviceMetricsByNameRes interface {
+	getDeviceMetricsByNameRes()
+}
+
 type GetDeviceOnlineStatusRes interface {
 	getDeviceOnlineStatusRes()
+}
+
+type GetSensorMetricsByNameRes interface {
+	getSensorMetricsByNameRes()
 }

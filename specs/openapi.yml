@@ -190,7 +190,7 @@ paths:
         "200":
           $ref: "#/components/responses/GetOnlineResponseOK"
         "204":
-          description: "No heartbeat record was provided yet"
+          description: No heartbeat record was provided yet
         default:
           $ref: "#/components/responses/BadResponse"
 
@@ -271,6 +271,8 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/GetDeviceMetricsOK"
+        "204":
+          description: No data was recorder for this operation yet
         default:
           $ref: "#/components/responses/BadResponse"
 
@@ -291,6 +293,8 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/GetSensorMetricsOK"
+        "204":
+          description: No data was recorder for this operation yet
         default:
           $ref: "#/components/responses/BadResponse"
 

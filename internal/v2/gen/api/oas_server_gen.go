@@ -27,7 +27,7 @@ type Handler interface {
 	// GetDeviceMetricsByName implements GetDeviceMetricsByName operation.
 	//
 	// GET /api/v2/devices/{deviceId}/metrics/{metric}
-	GetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (*Metrics, error)
+	GetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (GetDeviceMetricsByNameRes, error)
 	// GetDeviceNotifications implements GetDeviceNotifications operation.
 	//
 	// GET /api/v2/devices/{deviceId}/notifications
@@ -47,7 +47,7 @@ type Handler interface {
 	// GetSensorMetricsByName implements GetSensorMetricsByName operation.
 	//
 	// GET /api/v2/devices/{deviceId}/sensors/{sensorId}/metrics/{metric}
-	GetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (*Metrics, error)
+	GetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (GetSensorMetricsByNameRes, error)
 	// GetSensors implements GetSensors operation.
 	//
 	// GET /api/v2/devices/{deviceId}/sensors

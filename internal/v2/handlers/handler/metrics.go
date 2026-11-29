@@ -15,7 +15,7 @@ import (
 func (h *Handler) GetDeviceMetricsByName(
 	ctx context.Context,
 	params api.GetDeviceMetricsByNameParams,
-) (*api.Metrics, error) {
+) (api.GetDeviceMetricsByNameRes, error) {
 	actor, err := currentActor(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("get actor: %w", err)
@@ -45,6 +45,10 @@ func (h *Handler) GetDeviceMetricsByName(
 		return nil, errDeviceNotFound
 	}
 
+	if len(ms) == 0 {
+		return &api.GetDeviceMetricsByNameNoContent{}, nil
+	}
+
 	if err != nil {
 		return nil, fmt.Errorf("get device metrics: %w", err)
 	}
@@ -56,7 +60,7 @@ func (h *Handler) GetDeviceMetricsByName(
 func (h *Handler) GetSensorMetricsByName(
 	ctx context.Context,
 	params api.GetSensorMetricsByNameParams,
-) (*api.Metrics, error) {
+) (api.GetSensorMetricsByNameRes, error) {
 	actor, err := currentActor(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("get actor: %w", err)
@@ -77,6 +81,10 @@ func (h *Handler) GetSensorMetricsByName(
 
 	if err != nil {
 		return nil, fmt.Errorf("get sensor metrics: %w", err)
+	}
+
+	if len(ms) == 0 {
+		return &api.GetSensorMetricsByNameNoContent{}, nil
 	}
 
 	return toAPIMetrics(ms), nil

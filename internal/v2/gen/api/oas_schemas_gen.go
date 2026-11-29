@@ -223,6 +223,11 @@ func (s *EditSensorReq) SetDisplayName(val string) {
 	s.DisplayName = val
 }
 
+// GetDeviceMetricsByNameNoContent is response for GetDeviceMetricsByName operation.
+type GetDeviceMetricsByNameNoContent struct{}
+
+func (*GetDeviceMetricsByNameNoContent) getDeviceMetricsByNameRes() {}
+
 type GetDeviceNotificationsOK struct {
 	Notifications []Notification `json:"notifications"`
 	Pagination    Pagination     `json:"pagination"`
@@ -293,6 +298,11 @@ func (s *GetOnlineResponseOK) SetLastSeen(val time.Time) {
 }
 
 func (*GetOnlineResponseOK) getDeviceOnlineStatusRes() {}
+
+// GetSensorMetricsByNameNoContent is response for GetSensorMetricsByName operation.
+type GetSensorMetricsByNameNoContent struct{}
+
+func (*GetSensorMetricsByNameNoContent) getSensorMetricsByNameRes() {}
 
 type GetSensorsOK struct {
 	Sensors []Sensor `json:"sensors"`
@@ -528,6 +538,9 @@ func (s *Metrics) SetUnit(val string) {
 func (s *Metrics) SetValues(val []Metric) {
 	s.Values = val
 }
+
+func (*Metrics) getDeviceMetricsByNameRes() {}
+func (*Metrics) getSensorMetricsByNameRes() {}
 
 // Ref: #/components/schemas/Notification
 type Notification struct {

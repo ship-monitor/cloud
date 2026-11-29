@@ -41,7 +41,7 @@ type Invoker interface {
 	// GetDeviceMetricsByName invokes GetDeviceMetricsByName operation.
 	//
 	// GET /api/v2/devices/{deviceId}/metrics/{metric}
-	GetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (*Metrics, error)
+	GetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (GetDeviceMetricsByNameRes, error)
 	// GetDeviceNotifications invokes GetDeviceNotifications operation.
 	//
 	// GET /api/v2/devices/{deviceId}/notifications
@@ -61,7 +61,7 @@ type Invoker interface {
 	// GetSensorMetricsByName invokes GetSensorMetricsByName operation.
 	//
 	// GET /api/v2/devices/{deviceId}/sensors/{sensorId}/metrics/{metric}
-	GetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (*Metrics, error)
+	GetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (GetSensorMetricsByNameRes, error)
 	// GetSensors invokes GetSensors operation.
 	//
 	// GET /api/v2/devices/{deviceId}/sensors
@@ -506,12 +506,12 @@ func (c *Client) sendGetDevice(ctx context.Context, params GetDeviceParams) (res
 // GetDeviceMetricsByName invokes GetDeviceMetricsByName operation.
 //
 // GET /api/v2/devices/{deviceId}/metrics/{metric}
-func (c *Client) GetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (*Metrics, error) {
+func (c *Client) GetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (GetDeviceMetricsByNameRes, error) {
 	res, err := c.sendGetDeviceMetricsByName(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (res *Metrics, err error) {
+func (c *Client) sendGetDeviceMetricsByName(ctx context.Context, params GetDeviceMetricsByNameParams) (res GetDeviceMetricsByNameRes, err error) {
 
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [4]string
@@ -1046,12 +1046,12 @@ func (c *Client) sendGetHealth(ctx context.Context) (res *HealthResponse, err er
 // GetSensorMetricsByName invokes GetSensorMetricsByName operation.
 //
 // GET /api/v2/devices/{deviceId}/sensors/{sensorId}/metrics/{metric}
-func (c *Client) GetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (*Metrics, error) {
+func (c *Client) GetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (GetSensorMetricsByNameRes, error) {
 	res, err := c.sendGetSensorMetricsByName(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (res *Metrics, err error) {
+func (c *Client) sendGetSensorMetricsByName(ctx context.Context, params GetSensorMetricsByNameParams) (res GetSensorMetricsByNameRes, err error) {
 
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [6]string

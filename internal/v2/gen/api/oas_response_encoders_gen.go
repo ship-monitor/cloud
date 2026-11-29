@@ -66,17 +66,28 @@ func encodeGetDeviceResponse(response *Device, w http.ResponseWriter) error {
 	return nil
 }
 
-func encodeGetDeviceMetricsByNameResponse(response *Metrics, w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
+func encodeGetDeviceMetricsByNameResponse(response GetDeviceMetricsByNameRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *Metrics:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
 
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetDeviceMetricsByNameNoContent:
+		w.WriteHeader(204)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
 	}
-
-	return nil
 }
 
 func encodeGetDeviceNotificationsResponse(response *GetDeviceNotificationsOK, w http.ResponseWriter) error {
@@ -142,17 +153,28 @@ func encodeGetHealthResponse(response *HealthResponse, w http.ResponseWriter) er
 	return nil
 }
 
-func encodeGetSensorMetricsByNameResponse(response *Metrics, w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
+func encodeGetSensorMetricsByNameResponse(response GetSensorMetricsByNameRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *Metrics:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
 
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetSensorMetricsByNameNoContent:
+		w.WriteHeader(204)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
 	}
-
-	return nil
 }
 
 func encodeGetSensorsResponse(response *GetSensorsOK, w http.ResponseWriter) error {

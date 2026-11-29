@@ -313,6 +313,9 @@ const (
           "200": {
             "$ref": "#/components/responses/GetDeviceMetricsOK"
           },
+          "204": {
+            "description": "No data was recorder for this operation yet"
+          },
           "default": {
             "$ref": "#/components/responses/BadResponse"
           }
@@ -506,6 +509,9 @@ const (
         "responses": {
           "200": {
             "$ref": "#/components/responses/GetSensorMetricsOK"
+          },
+          "204": {
+            "description": "No data was recorder for this operation yet"
           },
           "default": {
             "$ref": "#/components/responses/BadResponse"
@@ -1388,6 +1394,8 @@ paths:
             responses:
                 "200":
                     $ref: '#/components/responses/GetDeviceMetricsOK'
+                "204":
+                    description: No data was recorder for this operation yet
                 default:
                     $ref: '#/components/responses/BadResponse'
             security:
@@ -1492,6 +1500,8 @@ paths:
             responses:
                 "200":
                     $ref: '#/components/responses/GetSensorMetricsOK'
+                "204":
+                    description: No data was recorder for this operation yet
                 default:
                     $ref: '#/components/responses/BadResponse'
             security:
@@ -1972,8 +1982,8 @@ tags:
         description: Meta endpoints
 `
 
-	specJSONETag = "\"a9fbb88b723e875479cd1a77f13b9491\""
-	specYAMLETag = "\"c8a623c1bddfa906103c8f762d5cc3a8\""
+	specJSONETag = "\"9d5bfee26c67145615b0c039925882fd\""
+	specYAMLETag = "\"4c86dde6d3a7240b083ce2930df2bb47\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

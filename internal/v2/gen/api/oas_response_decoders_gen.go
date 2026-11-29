@@ -316,7 +316,7 @@ func decodeGetDeviceResponse(resp *http.Response) (res *Device, _ error) {
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetDeviceMetricsByNameResponse(resp *http.Response) (res *Metrics, _ error) {
+func decodeGetDeviceMetricsByNameResponse(resp *http.Response) (res GetDeviceMetricsByNameRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -362,6 +362,9 @@ func decodeGetDeviceMetricsByNameResponse(resp *http.Response) (res *Metrics, _ 
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
+	case 204:
+		// Code 204.
+		return &GetDeviceMetricsByNameNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *BadResponseStatusCode, err error) {
@@ -770,7 +773,7 @@ func decodeGetHealthResponse(resp *http.Response) (res *HealthResponse, _ error)
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetSensorMetricsByNameResponse(resp *http.Response) (res *Metrics, _ error) {
+func decodeGetSensorMetricsByNameResponse(resp *http.Response) (res GetSensorMetricsByNameRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -816,6 +819,9 @@ func decodeGetSensorMetricsByNameResponse(resp *http.Response) (res *Metrics, _ 
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
+	case 204:
+		// Code 204.
+		return &GetSensorMetricsByNameNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *BadResponseStatusCode, err error) {

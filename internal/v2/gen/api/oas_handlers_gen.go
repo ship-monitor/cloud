@@ -692,7 +692,7 @@ func (s *Server) handleGetDeviceMetricsByNameRequest(args [2]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *Metrics
+	var response GetDeviceMetricsByNameRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -729,7 +729,7 @@ func (s *Server) handleGetDeviceMetricsByNameRequest(args [2]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = GetDeviceMetricsByNameParams
-			Response = *Metrics
+			Response = GetDeviceMetricsByNameRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1350,7 +1350,7 @@ func (s *Server) handleGetSensorMetricsByNameRequest(args [3]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *Metrics
+	var response GetSensorMetricsByNameRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1391,7 +1391,7 @@ func (s *Server) handleGetSensorMetricsByNameRequest(args [3]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = GetSensorMetricsByNameParams
-			Response = *Metrics
+			Response = GetSensorMetricsByNameRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

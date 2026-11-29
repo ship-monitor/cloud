@@ -430,38 +430,49 @@ func TestRegression_EmptyMetricsMatchContract(t *testing.T) {
 	ctx := auth.WithActor(t.Context(), auth.Actor{UserID: uuid.New()})
 	deviceID := uuid.New()
 
-	for _, tc := range []struct {
-		name string
-		get  func() (*api.Metrics, error)
-	}{
-		{
-			name: "device",
-			get: func() (*api.Metrics, error) {
-				return handle.GetDeviceMetricsByName(ctx, api.GetDeviceMetricsByNameParams{
-					DeviceID: deviceID, Metric: "temperature",
-				})
-			},
-		},
-		{
-			name: "sensor",
-			get: func() (*api.Metrics, error) {
-				return handle.GetSensorMetricsByName(ctx, api.GetSensorMetricsByNameParams{
-					DeviceID: deviceID, SensorID: uuid.New(), Metric: "temperature",
-				})
-			},
-		},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
+	t.Run("device", func(t *testing.T) {
+		t.Parallel()
 
-			response, err := tc.get()
-			require.NoError(t, err)
-			require.NotNil(t, response)
-			assert.NotNil(t, response.Values)
-			assert.Empty(t, response.Values)
-			assert.NoError(t, response.Validate())
-		})
-	}
+		response, err := handle.GetDeviceMetricsByName(
+			ctx,
+			//nolint:exhaustruct_v5
+			api.GetDeviceMetricsByNameParams{
+				DeviceID: deviceID,
+				Metric:   "temperature",
+				Limit:    api.NewOptInt64(1),
+			},
+		)
+
+		require.NoError(t, err)
+
+		require.NotNil(t, response)
+
+		if _, ok := response.(*api.GetDeviceMetricsByNameNoContent); !ok {
+			t.Errorf("must be no conntent response")
+		}
+	})
+	t.Run("sensor", func(t *testing.T) {
+		t.Parallel()
+
+		response, err := handle.GetSensorMetricsByName(
+			ctx,
+			//nolint:exhaustruct_v5
+			api.GetSensorMetricsByNameParams{
+				DeviceID: deviceID,
+				SensorID: uuid.New(),
+				Metric:   "temperature",
+				Limit:    api.NewOptInt64(1),
+			},
+		)
+
+		require.NoError(t, err)
+
+		require.NotNil(t, response)
+
+		if _, ok := response.(*api.GetSensorMetricsByNameNoContent); !ok {
+			t.Errorf("must be no conntent response")
+		}
+	})
 }
 
 func TestRegression_ConnectIsAcceptedPendingApproval(t *testing.T) {
