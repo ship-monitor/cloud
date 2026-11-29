@@ -11,8 +11,8 @@ import (
 	"github.com/ship-monitor/cloud/internal/v2/adapters/db"
 	"github.com/ship-monitor/cloud/internal/v2/domain/auth"
 	domain "github.com/ship-monitor/cloud/internal/v2/domain/device"
-	connectrepo "github.com/ship-monitor/cloud/internal/v2/repositories/connect"
-	devicerepo "github.com/ship-monitor/cloud/internal/v2/repositories/device"
+	connectRepo "github.com/ship-monitor/cloud/internal/v2/repositories/connect"
+	deviceRepo "github.com/ship-monitor/cloud/internal/v2/repositories/device"
 	"github.com/ship-monitor/cloud/internal/v2/services/device"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -61,11 +61,12 @@ func createDeviceTestUser(t *testing.T, sqlDB *sqlx.DB) uuid.UUID {
 	return id
 }
 
+//nolint:goconst
 func TestService_RenameOwnerIsolation(t *testing.T) {
 	t.Parallel()
 
 	sqlDB := setupDeviceDB(t)
-	repo := devicerepo.New(sqlDB)
+	repo := deviceRepo.New(sqlDB)
 	ownerID := createDeviceTestUser(t, sqlDB)
 	otherUserID := createDeviceTestUser(t, sqlDB)
 	stored := domain.Device{
@@ -94,12 +95,13 @@ func TestService_RenameOwnerIsolation(t *testing.T) {
 	assert.Equal(t, "renamed", got.Name)
 }
 
+//nolint:exhaustruct_v5
 func TestService_ApproveConnectionIdempotent(t *testing.T) {
 	t.Parallel()
 
 	sqlDB := setupDeviceDB(t)
-	repo := devicerepo.New(sqlDB)
-	requests := connectrepo.New(sqlDB)
+	repo := deviceRepo.New(sqlDB)
+	requests := connectRepo.New(sqlDB)
 	request := domain.ConnectRequest{
 		ID: uuid.New(), DeviceID: uuid.New(),
 		UserID:    createDeviceTestUser(t, sqlDB),
@@ -134,8 +136,8 @@ func TestService_ApproveConnectionAtomicOnFailure(t *testing.T) {
 	t.Parallel()
 
 	sqlDB := setupDeviceDB(t)
-	repo := devicerepo.New(sqlDB)
-	requests := connectrepo.New(sqlDB)
+	repo := deviceRepo.New(sqlDB)
+	requests := connectRepo.New(sqlDB)
 	request := domain.ConnectRequest{
 		ID: uuid.New(), DeviceID: uuid.New(),
 		UserID:    createDeviceTestUser(t, sqlDB),

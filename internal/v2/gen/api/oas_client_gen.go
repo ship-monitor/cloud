@@ -69,7 +69,7 @@ type Invoker interface {
 	// GetUnreadDeviceNotificationsCount invokes GetUnreadDeviceNotificationsCount operation.
 	//
 	// POST /api/v2/device-notifications/unread-count
-	GetUnreadDeviceNotificationsCount(ctx context.Context) error
+	GetUnreadDeviceNotificationsCount(ctx context.Context) (*GetUnreadNotificationsCountOK, error)
 	// LoginUser invokes LoginUser operation.
 	//
 	// POST /api/v2/auth/login
@@ -1331,12 +1331,12 @@ func (c *Client) sendGetSensors(ctx context.Context, params GetSensorsParams) (r
 // GetUnreadDeviceNotificationsCount invokes GetUnreadDeviceNotificationsCount operation.
 //
 // POST /api/v2/device-notifications/unread-count
-func (c *Client) GetUnreadDeviceNotificationsCount(ctx context.Context) error {
-	_, err := c.sendGetUnreadDeviceNotificationsCount(ctx)
-	return err
+func (c *Client) GetUnreadDeviceNotificationsCount(ctx context.Context) (*GetUnreadNotificationsCountOK, error) {
+	res, err := c.sendGetUnreadDeviceNotificationsCount(ctx)
+	return res, err
 }
 
-func (c *Client) sendGetUnreadDeviceNotificationsCount(ctx context.Context) (res *GetUnreadDeviceNotificationsCountOK, err error) {
+func (c *Client) sendGetUnreadDeviceNotificationsCount(ctx context.Context) (res *GetUnreadNotificationsCountOK, err error) {
 
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string

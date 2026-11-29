@@ -92,6 +92,12 @@ type NotificationService interface {
 		deviceID uuid.UUID,
 		req pagination.Request[notification.Cursor],
 	) (pagination.Page[notification.Notification, notification.Cursor], error)
+	GetUnreadCount(ctx context.Context, actor auth.Actor) (int64, error)
+	MarkNotificationsAsRead(
+		ctx context.Context,
+		actor auth.Actor,
+		notifications []uuid.UUID,
+	) error
 }
 
 type MetricsService interface {

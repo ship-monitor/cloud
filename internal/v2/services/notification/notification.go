@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/ship-monitor/cloud/internal/v2/domain/auth"
 	"github.com/ship-monitor/cloud/internal/v2/domain/device"
-	domainnotification "github.com/ship-monitor/cloud/internal/v2/domain/notification"
+	domain "github.com/ship-monitor/cloud/internal/v2/domain/notification"
 	"github.com/ship-monitor/cloud/internal/v2/domain/pagination"
 	"github.com/ship-monitor/cloud/pkg/connector/asyncapi"
 )
@@ -17,16 +17,26 @@ import (
 type Repo interface {
 	InsertNotification(
 		ctx context.Context,
-		n domainnotification.Notification,
+		n domain.Notification,
 	) error
 	ListByDevicePageForUser(
 		ctx context.Context,
 		deviceID, userID uuid.UUID,
-		req pagination.Request[domainnotification.Cursor],
+		req pagination.Request[domain.Cursor],
 	) (
-		pagination.Page[domainnotification.Notification, domainnotification.Cursor],
+		pagination.Page[domain.Notification, domain.Cursor],
 		error,
 	)
+	MarkRead(
+		ctx context.Context,
+		userID uuid.UUID,
+		ids []uuid.UUID,
+		isRead bool,
+	) error
+	CountUnread(
+		ctx context.Context,
+		userID uuid.UUID,
+	) (int64, error)
 }
 
 // DeviceService authorizes access to devices on behalf of the actor.
@@ -55,12 +65,12 @@ func (s *Service) ListByDevicePage(
 	ctx context.Context,
 	actor auth.Actor,
 	deviceID uuid.UUID,
-	req pagination.Request[domainnotification.Cursor],
+	req pagination.Request[domain.Cursor],
 ) (
-	pagination.Page[domainnotification.Notification, domainnotification.Cursor],
+	pagination.Page[domain.Notification, domain.Cursor],
 	error,
 ) {
-	var page pagination.Page[domainnotification.Notification, domainnotification.Cursor]
+	var page pagination.Page[domain.Notification, domain.Cursor]
 
 	_, err := s.devices.Get(ctx, actor, deviceID)
 	if err != nil {
@@ -112,7 +122,7 @@ func (s *Service) IngestSensorNotification(
 	deviceID uuid.UUID,
 	msg asyncapi.NotificationSchema,
 ) error {
-	n := domainnotification.Notification{
+	n := domain.Notification{
 		ID:         uuid.New(),
 		DeviceID:   deviceID,
 		SensorID:   &msg.Source.Id,
@@ -149,7 +159,7 @@ func (s *Service) IngestDeviceNotification(
 		)
 	}
 	// Convert asyncapi.NotificationMessage to domain.Notification
-	n := domainnotification.Notification{
+	n := domain.Notification{
 		ID:         uuid.New(),
 		DeviceID:   deviceID,
 		SensorID:   nil,
@@ -168,4 +178,29 @@ func (s *Service) IngestDeviceNotification(
 	}
 
 	return nil
+}
+
+func (s *Service) MarkNotificationsAsRead(
+	ctx context.Context,
+	actor auth.Actor,
+	notifications []uuid.UUID,
+) error {
+	err := s.repo.MarkRead(ctx, actor.UserID, notifications, true)
+	if err != nil {
+		return fmt.Errorf("update notifications: %w", err)
+	}
+
+	return nil
+}
+
+func (s *Service) GetUnreadCount(
+	ctx context.Context,
+	actor auth.Actor,
+) (int64, error) {
+	count, err := s.repo.CountUnread(ctx, actor.UserID)
+	if err != nil {
+		return 0, fmt.Errorf("select count: %w", err)
+	}
+
+	return count, nil
 }

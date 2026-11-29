@@ -122,7 +122,7 @@ const (
         "operationId": "GetUnreadDeviceNotificationsCount",
         "responses": {
           "200": {
-            "description": "Notifications successfully marked"
+            "$ref": "#/components/responses/GetUnreadNotificationsCountOK"
           },
           "default": {
             "$ref": "#/components/responses/BadResponse"
@@ -997,6 +997,26 @@ const (
           }
         }
       },
+      "GetUnreadNotificationsCountOK": {
+        "description": "Returns notifications unread count",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "unreadCount": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "unreadCount"
+              ]
+            }
+          }
+        }
+      },
       "HealthResponse": {
         "description": "Describes healthness of application.",
         "content": {
@@ -1380,7 +1400,7 @@ paths:
             operationId: GetUnreadDeviceNotificationsCount
             responses:
                 "200":
-                    description: Notifications successfully marked
+                    $ref: '#/components/responses/GetUnreadNotificationsCountOK'
                 default:
                     $ref: '#/components/responses/BadResponse'
             security:
@@ -1922,6 +1942,19 @@ components:
                                     $ref: '#/components/schemas/Sensor'
                         required:
                             - sensors
+        GetUnreadNotificationsCountOK:
+            description: Returns notifications unread count
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        properties:
+                            unreadCount:
+                                type: integer
+                                format: int64
+                                minimum: 0
+                        required:
+                            - unreadCount
         HealthResponse:
             description: Describes healthness of application.
             content:
@@ -2130,8 +2163,8 @@ tags:
         description: Meta endpoints
 `
 
-	specJSONETag = "\"f1bc48f9c1fc29e55b16c10360965d73\""
-	specYAMLETag = "\"0465f99e793f4ddac436a403980d3f9d\""
+	specJSONETag = "\"4c172a8fc2085ffdfae51f097aa8ef56\""
+	specYAMLETag = "\"3435586be1a9f4d20c259ffcdfe1ae3d\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

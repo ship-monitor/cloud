@@ -55,7 +55,7 @@ type Handler interface {
 	// GetUnreadDeviceNotificationsCount implements GetUnreadDeviceNotificationsCount operation.
 	//
 	// POST /api/v2/device-notifications/unread-count
-	GetUnreadDeviceNotificationsCount(ctx context.Context) error
+	GetUnreadDeviceNotificationsCount(ctx context.Context) (*GetUnreadNotificationsCountOK, error)
 	// LoginUser implements LoginUser operation.
 	//
 	// POST /api/v2/auth/login

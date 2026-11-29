@@ -1638,7 +1638,7 @@ func (s *Server) handleGetUnreadDeviceNotificationsCountRequest(args [0]string, 
 
 	var rawBody []byte
 
-	var response *GetUnreadDeviceNotificationsCountOK
+	var response *GetUnreadNotificationsCountOK
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1654,7 +1654,7 @@ func (s *Server) handleGetUnreadDeviceNotificationsCountRequest(args [0]string, 
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *GetUnreadDeviceNotificationsCountOK
+			Response = *GetUnreadNotificationsCountOK
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1665,12 +1665,12 @@ func (s *Server) handleGetUnreadDeviceNotificationsCountRequest(args [0]string, 
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.GetUnreadDeviceNotificationsCount(ctx)
+				response, err = s.h.GetUnreadDeviceNotificationsCount(ctx)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.GetUnreadDeviceNotificationsCount(ctx)
+		response, err = s.h.GetUnreadDeviceNotificationsCount(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*BadResponseStatusCode](err); ok {

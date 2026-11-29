@@ -287,7 +287,7 @@ paths:
       operationId: GetUnreadDeviceNotificationsCount
       responses:
         "200":
-          description: Notifications successfully marked
+          $ref: "#/components/responses/GetUnreadNotificationsCountOK"
         default:
           $ref: "#/components/responses/BadResponse"
   "/api/v2/device-notifications/read":
@@ -788,3 +788,16 @@ components:
                   $ref: "#/components/schemas/Notification"
               pagination:
                 $ref: "#/components/schemas/Pagination"
+
+    GetUnreadNotificationsCountOK:
+      description: Returns notifications unread count
+      content:
+        "application/json":
+          schema:
+            type: object
+            required: [unreadCount]
+            properties:
+              unreadCount:
+                type: integer
+                format: int64
+                minimum: 0

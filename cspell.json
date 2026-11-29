@@ -12,7 +12,11 @@
     "gosec",
     "zapslog",
     "funlen",
-    "asyncapi"
+    "asyncapi",
+    "valkey",
+    "strecher",
+    "paralleltest",
+    "tparallel"
   ],
   "userWords": ["healthnes"]
 }

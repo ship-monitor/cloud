@@ -318,8 +318,19 @@ func (s *GetSensorsOK) SetSensors(val []Sensor) {
 	s.Sensors = val
 }
 
-// GetUnreadDeviceNotificationsCountOK is response for GetUnreadDeviceNotificationsCount operation.
-type GetUnreadDeviceNotificationsCountOK struct{}
+type GetUnreadNotificationsCountOK struct {
+	UnreadCount int64 `json:"unreadCount"`
+}
+
+// GetUnreadCount returns the value of UnreadCount.
+func (s *GetUnreadNotificationsCountOK) GetUnreadCount() int64 {
+	return s.UnreadCount
+}
+
+// SetUnreadCount sets the value of UnreadCount.
+func (s *GetUnreadNotificationsCountOK) SetUnreadCount(val int64) {
+	s.UnreadCount = val
+}
 
 type HealthResponse struct {
 	Status ServiceStatus `json:"status"`

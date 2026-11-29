@@ -71,7 +71,7 @@ func isMissingKey(err error) bool {
 	return false
 }
 
-// The subtests observe successive states of the same key.
+// The sub tests observe successive states of the same key.
 //
 //nolint:paralleltest,tparallel
 func TestHeartbeatMissingAndExpired(t *testing.T) {

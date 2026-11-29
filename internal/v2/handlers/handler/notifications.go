@@ -11,7 +11,7 @@ import (
 	"github.com/go-faster/jx"
 	"github.com/google/uuid"
 	"github.com/ship-monitor/cloud/internal/v2/domain/device"
-	domainnotification "github.com/ship-monitor/cloud/internal/v2/domain/notification"
+	domain "github.com/ship-monitor/cloud/internal/v2/domain/notification"
 	"github.com/ship-monitor/cloud/internal/v2/domain/pagination"
 	"github.com/ship-monitor/cloud/internal/v2/gen/api"
 )
@@ -31,7 +31,7 @@ func (h *Handler) GetDeviceNotifications(
 		return nil, fmt.Errorf("get actor: %w", err)
 	}
 
-	var req pagination.Request[domainnotification.Cursor]
+	var req pagination.Request[domain.Cursor]
 
 	if params.Limit.Set {
 		if params.Limit.Value < 1 || params.Limit.Value > pagination.MaxLimit {
@@ -94,20 +94,46 @@ func (h *Handler) MarkDeviceNotificationsRead(
 	ctx context.Context,
 	req *api.MarkDeviceNotificationsReadReq,
 ) error {
-	panic("unimplemented")
+	actor, err := currentActor(ctx)
+	if err != nil {
+		return fmt.Errorf("get actor: %w", err)
+	}
+
+	err = h.notifications.MarkNotificationsAsRead(ctx, actor, req.Ids)
+	if err != nil {
+		return fmt.Errorf("mark notifications as read: %w", err)
+	}
+
+	return nil
 }
 
 // GetUnreadDeviceNotificationsCount implements [api.Handler].
 func (h *Handler) GetUnreadDeviceNotificationsCount(
 	ctx context.Context,
-) error {
-	panic("unimplemented")
+) (*api.GetUnreadNotificationsCountOK, error) {
+	actor, err := currentActor(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("get actor: %w", err)
+	}
+
+	count, err := h.notifications.GetUnreadCount(ctx, actor)
+	if err != nil {
+		return nil, fmt.Errorf("get unread count: %w", err)
+	}
+
+	return &api.GetUnreadNotificationsCountOK{
+		UnreadCount: count,
+	}, nil
 }
+
+var errMissingDataInCursor = errors.New(
+	"cursor is missing occurrence time or id",
+)
 
 func decodeNotificationCursor(
 	encoded string,
-) (domainnotification.Cursor, error) {
-	var result domainnotification.Cursor
+) (domain.Cursor, error) {
+	var result domain.Cursor
 
 	data, err := base64.RawURLEncoding.Strict().DecodeString(encoded)
 	if err != nil {
@@ -115,22 +141,24 @@ func decodeNotificationCursor(
 	}
 
 	var cursor notificationCursor
-	if err := json.Unmarshal(data, &cursor); err != nil {
+
+	err = json.Unmarshal(data, &cursor)
+	if err != nil {
 		return result, fmt.Errorf("decode cursor json: %w", err)
 	}
 
 	if cursor.OccurredAt.IsZero() || cursor.ID == uuid.Nil {
-		return result, errors.New("cursor is missing occurrence time or id")
+		return result, errMissingDataInCursor
 	}
 
-	return domainnotification.Cursor{
+	return domain.Cursor{
 		OccurredAt: cursor.OccurredAt,
 		ID:         cursor.ID,
 	}, nil
 }
 
 func encodeNotificationCursor(
-	cursor domainnotification.Cursor,
+	cursor domain.Cursor,
 ) (string, error) {
 	data, err := json.Marshal(notificationCursor{
 		OccurredAt: cursor.OccurredAt,
@@ -143,9 +171,11 @@ func encodeNotificationCursor(
 	return base64.RawURLEncoding.EncodeToString(data), nil
 }
 
+//nolint:varnamelen
 func toAPINotification(
-	n domainnotification.Notification,
+	n domain.Notification,
 ) (api.Notification, error) {
+	//nolint:exhaustruct_v5
 	result := api.Notification{
 		ID:         n.ID,
 		DeviceID:   n.DeviceID,

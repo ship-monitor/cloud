@@ -12,15 +12,15 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/ship-monitor/cloud/internal/v2/domain/auth"
-	devicedomain "github.com/ship-monitor/cloud/internal/v2/domain/device"
+	domain "github.com/ship-monitor/cloud/internal/v2/domain/device"
 	"github.com/ship-monitor/cloud/internal/v2/domain/metrics"
 	"github.com/ship-monitor/cloud/internal/v2/domain/sensor"
 	"github.com/ship-monitor/cloud/internal/v2/domain/user"
 	"github.com/ship-monitor/cloud/internal/v2/gen/api"
 	"github.com/ship-monitor/cloud/internal/v2/handlers/handler"
 	"github.com/ship-monitor/cloud/internal/v2/handlers/handler/regression"
-	deviceservice "github.com/ship-monitor/cloud/internal/v2/services/device"
-	userservice "github.com/ship-monitor/cloud/internal/v2/services/user"
+	deviceService "github.com/ship-monitor/cloud/internal/v2/services/device"
+	userService "github.com/ship-monitor/cloud/internal/v2/services/user"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -80,10 +80,10 @@ func (s *regressionDeviceGetService) Get(
 	_ context.Context,
 	_ auth.Actor,
 	_ uuid.UUID,
-) (devicedomain.Device, error) {
+) (domain.Device, error) {
 	s.calls++
 
-	return devicedomain.Device{}, s.err
+	return domain.Device{}, s.err
 }
 
 func TestRegression_GenericErrorResponseDoesNotExposeDetails(t *testing.T) {
@@ -251,7 +251,7 @@ func TestRegression_RegisterValidationAndDuplicate(t *testing.T) {
 			response := regressionRequest(
 				t,
 				regression.NewHandler(
-					regression.WithUsers(userservice.New(repo)),
+					regression.WithUsers(userService.New(repo)),
 				),
 				auth.Actor{},
 				http.MethodPost,
@@ -277,7 +277,7 @@ func TestRegression_RegisterValidationAndDuplicate(t *testing.T) {
 		repo := &regression.UserRepository{}
 		response := regressionRequest(
 			t,
-			regression.NewHandler(regression.WithUsers(userservice.New(repo))),
+			regression.NewHandler(regression.WithUsers(userService.New(repo))),
 			auth.Actor{},
 			http.MethodPost, "/api/v2/auth/register",
 			fmt.Sprintf(
@@ -480,7 +480,7 @@ func TestRegression_ConnectIsAcceptedPendingApproval(t *testing.T) {
 
 	requests := regression.NewConnectRequestsRepo()
 	publisher := regression.NewPublisher()
-	service := deviceservice.New(
+	service := deviceService.New(
 		regression.NewConnectRepo(),
 		nil,
 		publisher,

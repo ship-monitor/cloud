@@ -55,6 +55,26 @@ type repoStub struct {
 	calls    int
 }
 
+// CountUnread implements [notification.Repo].
+func (s *repoStub) CountUnread(
+	ctx context.Context,
+	userID uuid.UUID,
+) (int64, error) {
+	panic("unimplemented")
+}
+
+// MarkRead implements [notification.Repo].
+func (s *repoStub) MarkRead(
+	ctx context.Context,
+	userID uuid.UUID,
+	ids []uuid.UUID,
+	isRead bool,
+) error {
+	panic("unimplemented")
+}
+
+var _ notification.Repo = (*repoStub)(nil)
+
 func (s *repoStub) InsertNotification(
 	context.Context,
 	domainnotification.Notification,
