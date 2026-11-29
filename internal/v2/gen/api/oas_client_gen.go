@@ -66,10 +66,18 @@ type Invoker interface {
 	//
 	// GET /api/v2/devices/{deviceId}/sensors
 	GetSensors(ctx context.Context, params GetSensorsParams) (*GetSensorsOK, error)
+	// GetUnreadDeviceNotificationsCount invokes GetUnreadDeviceNotificationsCount operation.
+	//
+	// POST /api/v2/device-notifications/unread-count
+	GetUnreadDeviceNotificationsCount(ctx context.Context) error
 	// LoginUser invokes LoginUser operation.
 	//
 	// POST /api/v2/auth/login
 	LoginUser(ctx context.Context, request *LoginUserReq) (*LoginResponseOK, error)
+	// MarkDeviceNotificationsRead invokes MarkDeviceNotificationsRead operation.
+	//
+	// POST /api/v2/device-notifications/read
+	MarkDeviceNotificationsRead(ctx context.Context, request *MarkDeviceNotificationsReadReq) error
 	// RefreshToken invokes RefreshToken operation.
 	//
 	// POST /api/v2/auth/refresh
@@ -1320,6 +1328,80 @@ func (c *Client) sendGetSensors(ctx context.Context, params GetSensorsParams) (r
 	return result, nil
 }
 
+// GetUnreadDeviceNotificationsCount invokes GetUnreadDeviceNotificationsCount operation.
+//
+// POST /api/v2/device-notifications/unread-count
+func (c *Client) GetUnreadDeviceNotificationsCount(ctx context.Context) error {
+	_, err := c.sendGetUnreadDeviceNotificationsCount(ctx)
+	return err
+}
+
+func (c *Client) sendGetUnreadDeviceNotificationsCount(ctx context.Context) (res *GetUnreadDeviceNotificationsCountOK, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v2/device-notifications/unread-count"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerToken(ctx, GetUnreadDeviceNotificationsCountOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerToken\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetUnreadDeviceNotificationsCountResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // LoginUser invokes LoginUser operation.
 //
 // POST /api/v2/auth/login
@@ -1357,6 +1439,83 @@ func (c *Client) sendLoginUser(ctx context.Context, request *LoginUserReq) (res 
 	}()
 
 	result, err := decodeLoginUserResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// MarkDeviceNotificationsRead invokes MarkDeviceNotificationsRead operation.
+//
+// POST /api/v2/device-notifications/read
+func (c *Client) MarkDeviceNotificationsRead(ctx context.Context, request *MarkDeviceNotificationsReadReq) error {
+	_, err := c.sendMarkDeviceNotificationsRead(ctx, request)
+	return err
+}
+
+func (c *Client) sendMarkDeviceNotificationsRead(ctx context.Context, request *MarkDeviceNotificationsReadReq) (res *MarkDeviceNotificationsReadOK, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v2/device-notifications/read"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeMarkDeviceNotificationsReadRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerToken(ctx, MarkDeviceNotificationsReadOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerToken\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeMarkDeviceNotificationsReadResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -57,22 +57,7 @@ const (
         ],
         "operationId": "RefreshToken",
         "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "refreshToken": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "refreshToken"
-                ]
-              }
-            }
-          },
-          "required": true
+          "$ref": "#/components/requestBodies/RefreshRequest"
         },
         "responses": {
           "200": {
@@ -91,14 +76,7 @@ const (
         ],
         "operationId": "RegisterUser",
         "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterForm"
-              }
-            }
-          },
-          "required": true
+          "$ref": "#/components/requestBodies/RegisterRequest"
         },
         "responses": {
           "201": {
@@ -108,6 +86,55 @@ const (
             "$ref": "#/components/responses/BadResponse"
           }
         }
+      }
+    },
+    "/api/v2/device-notifications/read": {
+      "post": {
+        "tags": [
+          "device-notifications"
+        ],
+        "operationId": "MarkDeviceNotificationsRead",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/MarkDeviceNotificationsReadRequest"
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications successfully marked"
+          },
+          "default": {
+            "$ref": "#/components/responses/BadResponse"
+          }
+        },
+        "security": [
+          {
+            "bearerToken": [
+              
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v2/device-notifications/unread-count": {
+      "post": {
+        "tags": [
+          "device-notifications"
+        ],
+        "operationId": "GetUnreadDeviceNotificationsCount",
+        "responses": {
+          "200": {
+            "description": "Notifications successfully marked"
+          },
+          "default": {
+            "$ref": "#/components/responses/BadResponse"
+          }
+        },
+        "security": [
+          {
+            "bearerToken": [
+              
+            ]
+          }
+        ]
       }
     },
     "/api/v2/devices": {
@@ -251,22 +278,7 @@ const (
           }
         ],
         "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name"
-                ]
-              }
-            }
-          },
-          "required": true
+          "$ref": "#/components/requestBodies/EditDeviceRequest"
         },
         "responses": {
           "200": {
@@ -333,7 +345,7 @@ const (
       "get": {
         "tags": [
           "devices",
-          "notifications"
+          "device-notifications"
         ],
         "operationId": "GetDeviceNotifications",
         "parameters": [
@@ -636,7 +648,9 @@ const (
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Metric"
-            }
+            },
+            "maxItems": 1000,
+            "minItems": 1
           }
         },
         "required": [
@@ -752,6 +766,7 @@ const (
           "email": {
             "type": "string",
             "format": "email",
+            "maxLength": 320,
             "minLength": 1
           },
           "password": {
@@ -1124,12 +1139,32 @@ const (
                 },
                 "securityKey": {
                   "type": "string",
-                  "format": "password"
+                  "format": "password",
+                  "minLength": 1
                 }
               },
               "required": [
                 "deviceId",
                 "securityKey"
+              ]
+            }
+          }
+        },
+        "required": true
+      },
+      "EditDeviceRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
               ]
             }
           }
@@ -1143,7 +1178,8 @@ const (
               "type": "object",
               "properties": {
                 "displayName": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [
@@ -1162,17 +1198,72 @@ const (
               "properties": {
                 "email": {
                   "type": "string",
-                  "format": "email"
+                  "format": "email",
+                  "maxLength": 320,
+                  "minLength": 1
                 },
                 "password": {
                   "type": "string",
-                  "format": "password"
+                  "format": "password",
+                  "maxLength": 72,
+                  "minLength": 3
                 }
               },
               "required": [
                 "email",
                 "password"
               ]
+            }
+          }
+        },
+        "required": true
+      },
+      "MarkDeviceNotificationsReadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "required": [
+                "ids"
+              ]
+            }
+          }
+        },
+        "required": true
+      },
+      "RefreshRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "refreshToken": {
+                  "type": "string",
+                  "minLength": 5
+                }
+              },
+              "required": [
+                "refreshToken"
+              ]
+            }
+          }
+        },
+        "required": true
+      },
+      "RegisterRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RegisterForm"
             }
           }
         },
@@ -1211,8 +1302,8 @@ const (
       "description": "Receiving metrics"
     },
     {
-      "name": "notifications",
-      "description": "Manage notifications"
+      "name": "device-notifications",
+      "description": "Manage device notifications"
     },
     {
       "name": "meta",
@@ -1250,16 +1341,7 @@ paths:
                 - auth
             operationId: RefreshToken
             requestBody:
-                content:
-                    application/json:
-                        schema:
-                            type: object
-                            properties:
-                                refreshToken:
-                                    type: string
-                            required:
-                                - refreshToken
-                required: true
+                $ref: '#/components/requestBodies/RefreshRequest'
             responses:
                 "200":
                     $ref: '#/components/responses/RefreshResponseOK'
@@ -1271,16 +1353,38 @@ paths:
                 - auth
             operationId: RegisterUser
             requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/RegisterForm'
-                required: true
+                $ref: '#/components/requestBodies/RegisterRequest'
             responses:
                 "201":
                     description: New user successfully registered
                 default:
                     $ref: '#/components/responses/BadResponse'
+    /api/v2/device-notifications/read:
+        post:
+            tags:
+                - device-notifications
+            operationId: MarkDeviceNotificationsRead
+            requestBody:
+                $ref: '#/components/requestBodies/MarkDeviceNotificationsReadRequest'
+            responses:
+                "200":
+                    description: Notifications successfully marked
+                default:
+                    $ref: '#/components/responses/BadResponse'
+            security:
+                -   bearerToken: []
+    /api/v2/device-notifications/unread-count:
+        post:
+            tags:
+                - device-notifications
+            operationId: GetUnreadDeviceNotificationsCount
+            responses:
+                "200":
+                    description: Notifications successfully marked
+                default:
+                    $ref: '#/components/responses/BadResponse'
+            security:
+                -   bearerToken: []
     /api/v2/devices:
         get:
             tags:
@@ -1362,16 +1466,7 @@ paths:
             parameters:
                 -   $ref: '#/components/parameters/deviceId'
             requestBody:
-                content:
-                    application/json:
-                        schema:
-                            type: object
-                            properties:
-                                name:
-                                    type: string
-                            required:
-                                - name
-                required: true
+                $ref: '#/components/requestBodies/EditDeviceRequest'
             responses:
                 "200":
                     description: Successfully updated
@@ -1404,7 +1499,7 @@ paths:
         get:
             tags:
                 - devices
-                - notifications
+                - device-notifications
             operationId: GetDeviceNotifications
             parameters:
                 -   $ref: '#/components/parameters/deviceId'
@@ -1586,6 +1681,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/Metric'
+                    maxItems: 1000
+                    minItems: 1
             required:
                 - name
                 - type
@@ -1670,6 +1767,7 @@ components:
                 email:
                     type: string
                     format: email
+                    maxLength: 320
                     minLength: 1
                 password:
                     type: string
@@ -1929,9 +2027,22 @@ components:
                             securityKey:
                                 type: string
                                 format: password
+                                minLength: 1
                         required:
                             - deviceId
                             - securityKey
+            required: true
+        EditDeviceRequest:
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        properties:
+                            name:
+                                type: string
+                                minLength: 1
+                        required:
+                            - name
             required: true
         EditSensorRequest:
             content:
@@ -1941,6 +2052,7 @@ components:
                         properties:
                             displayName:
                                 type: string
+                                minLength: 1
                         required:
                             - displayName
             required: true
@@ -1953,12 +2065,48 @@ components:
                             email:
                                 type: string
                                 format: email
+                                maxLength: 320
+                                minLength: 1
                             password:
                                 type: string
                                 format: password
+                                maxLength: 72
+                                minLength: 3
                         required:
                             - email
                             - password
+            required: true
+        MarkDeviceNotificationsReadRequest:
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        properties:
+                            ids:
+                                type: array
+                                items:
+                                    type: string
+                                    format: uuid
+                        required:
+                            - ids
+            required: true
+        RefreshRequest:
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        properties:
+                            refreshToken:
+                                type: string
+                                minLength: 5
+                        required:
+                            - refreshToken
+            required: true
+        RegisterRequest:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/RegisterForm'
             required: true
     securitySchemes:
         bearerToken:
@@ -1976,14 +2124,14 @@ tags:
         description: Sensors management
     -   name: metrics
         description: Receiving metrics
-    -   name: notifications
-        description: Manage notifications
+    -   name: device-notifications
+        description: Manage device notifications
     -   name: meta
         description: Meta endpoints
 `
 
-	specJSONETag = "\"9d5bfee26c67145615b0c039925882fd\""
-	specYAMLETag = "\"4c86dde6d3a7240b083ce2930df2bb47\""
+	specJSONETag = "\"f1bc48f9c1fc29e55b16c10360965d73\""
+	specYAMLETag = "\"0465f99e793f4ddac436a403980d3f9d\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.

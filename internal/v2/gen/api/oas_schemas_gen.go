@@ -318,6 +318,9 @@ func (s *GetSensorsOK) SetSensors(val []Sensor) {
 	s.Sensors = val
 }
 
+// GetUnreadDeviceNotificationsCountOK is response for GetUnreadDeviceNotificationsCount operation.
+type GetUnreadDeviceNotificationsCountOK struct{}
+
 type HealthResponse struct {
 	Status ServiceStatus `json:"status"`
 }
@@ -380,6 +383,23 @@ func (s *LoginUserReq) SetEmail(val string) {
 // SetPassword sets the value of Password.
 func (s *LoginUserReq) SetPassword(val string) {
 	s.Password = val
+}
+
+// MarkDeviceNotificationsReadOK is response for MarkDeviceNotificationsRead operation.
+type MarkDeviceNotificationsReadOK struct{}
+
+type MarkDeviceNotificationsReadReq struct {
+	Ids []uuid.UUID `json:"ids"`
+}
+
+// GetIds returns the value of Ids.
+func (s *MarkDeviceNotificationsReadReq) GetIds() []uuid.UUID {
+	return s.Ids
+}
+
+// SetIds sets the value of Ids.
+func (s *MarkDeviceNotificationsReadReq) SetIds(val []uuid.UUID) {
+	s.Ids = val
 }
 
 // Ref: #/components/schemas/Metric

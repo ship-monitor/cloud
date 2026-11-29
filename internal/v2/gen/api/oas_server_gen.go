@@ -52,10 +52,18 @@ type Handler interface {
 	//
 	// GET /api/v2/devices/{deviceId}/sensors
 	GetSensors(ctx context.Context, params GetSensorsParams) (*GetSensorsOK, error)
+	// GetUnreadDeviceNotificationsCount implements GetUnreadDeviceNotificationsCount operation.
+	//
+	// POST /api/v2/device-notifications/unread-count
+	GetUnreadDeviceNotificationsCount(ctx context.Context) error
 	// LoginUser implements LoginUser operation.
 	//
 	// POST /api/v2/auth/login
 	LoginUser(ctx context.Context, req *LoginUserReq) (*LoginResponseOK, error)
+	// MarkDeviceNotificationsRead implements MarkDeviceNotificationsRead operation.
+	//
+	// POST /api/v2/device-notifications/read
+	MarkDeviceNotificationsRead(ctx context.Context, req *MarkDeviceNotificationsReadReq) error
 	// RefreshToken implements RefreshToken operation.
 	//
 	// POST /api/v2/auth/refresh

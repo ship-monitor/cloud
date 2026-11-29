@@ -89,6 +89,21 @@ func (h *Handler) GetDeviceNotifications(
 	return response, nil
 }
 
+// MarkDeviceNotificationsRead implements [api.Handler].
+func (h *Handler) MarkDeviceNotificationsRead(
+	ctx context.Context,
+	req *api.MarkDeviceNotificationsReadReq,
+) error {
+	panic("unimplemented")
+}
+
+// GetUnreadDeviceNotificationsCount implements [api.Handler].
+func (h *Handler) GetUnreadDeviceNotificationsCount(
+	ctx context.Context,
+) error {
+	panic("unimplemented")
+}
+
 func decodeNotificationCursor(
 	encoded string,
 ) (domainnotification.Cursor, error) {

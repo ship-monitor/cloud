@@ -11,14 +11,20 @@ import (
 )
 
 var (
-	rn16AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
 	rn18AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn20AllowedHeaders = map[string]string{
+	rn22AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
+	}
+	rn24AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn20AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn17AllowedHeaders = map[string]string{
+		"POST": "Authorization",
 	}
 	rn1AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
@@ -131,7 +137,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "POST",
-								allowedHeaders: rn16AllowedHeaders,
+								allowedHeaders: rn18AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -168,7 +174,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn18AllowedHeaders,
+									allowedHeaders: rn22AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -193,7 +199,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn20AllowedHeaders,
+									allowedHeaders: rn24AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -206,69 +212,102 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'd': // Prefix: "devices"
+			case 'd': // Prefix: "device"
 
-				if l := len("devices"); len(elem) >= l && elem[0:l] == "devices" {
+				if l := len("device"); len(elem) >= l && elem[0:l] == "device" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					switch r.Method {
-					case "GET":
-						s.handleGetDevicesRequest([0]string{}, elemIsEscaped, w, r)
-					case "POST":
-						s.handleConnectDeviceRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET,POST",
-							allowedHeaders: rn1AllowedHeaders,
-							acceptPost:     "application/json",
-							acceptPatch:    "",
-						})
-					}
-
-					return
+					break
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case '-': // Prefix: "-notifications/"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("-notifications/"); len(elem) >= l && elem[0:l] == "-notifications/" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
-					// Param: "deviceId"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
+					if len(elem) == 0 {
+						break
 					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
+					switch elem[0] {
+					case 'r': // Prefix: "read"
+
+						if l := len("read"); len(elem) >= l && elem[0:l] == "read" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "POST":
+								s.handleMarkDeviceNotificationsReadRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "POST",
+									allowedHeaders: rn20AllowedHeaders,
+									acceptPost:     "application/json",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'u': // Prefix: "unread-count"
+
+						if l := len("unread-count"); len(elem) >= l && elem[0:l] == "unread-count" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "POST":
+								s.handleGetUnreadDeviceNotificationsCountRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "POST",
+									allowedHeaders: rn17AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 's': // Prefix: "s"
+
+					if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+						elem = elem[l:]
+					} else {
+						break
+					}
 
 					if len(elem) == 0 {
 						switch r.Method {
-						case "DELETE":
-							s.handleRemoveDeviceRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
 						case "GET":
-							s.handleGetDeviceRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
-						case "PATCH":
-							s.handleEditDeviceRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
+							s.handleGetDevicesRequest([0]string{}, elemIsEscaped, w, r)
+						case "POST":
+							s.handleConnectDeviceRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "DELETE,GET,PATCH",
-								allowedHeaders: rn3AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "application/json",
+								allowedMethods: "GET,POST",
+								allowedHeaders: rn1AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
 							})
 						}
 
@@ -283,199 +322,244 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
+						// Param: "deviceId"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
 						if len(elem) == 0 {
-							break
+							switch r.Method {
+							case "DELETE":
+								s.handleRemoveDeviceRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							case "GET":
+								s.handleGetDeviceRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							case "PATCH":
+								s.handleEditDeviceRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "DELETE,GET,PATCH",
+									allowedHeaders: rn3AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "application/json",
+								})
+							}
+
+							return
 						}
 						switch elem[0] {
-						case 'm': // Prefix: "metrics/"
+						case '/': // Prefix: "/"
 
-							if l := len("metrics/"); len(elem) >= l && elem[0:l] == "metrics/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "metric"
-							// Leaf parameter, slashes are prohibited
-							idx := strings.IndexByte(elem, '/')
-							if idx >= 0 {
-								break
-							}
-							args[1] = elem
-							elem = ""
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleGetDeviceMetricsByNameRequest([2]string{
-										args[0],
-										args[1],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn8AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'n': // Prefix: "notifications"
-
-							if l := len("notifications"); len(elem) >= l && elem[0:l] == "notifications" {
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
 							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleGetDeviceNotificationsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn9AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'o': // Prefix: "online"
-
-							if l := len("online"); len(elem) >= l && elem[0:l] == "online" {
-								elem = elem[l:]
-							} else {
 								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleGetDeviceOnlineStatusRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn10AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 's': // Prefix: "sensors"
-
-							if l := len("sensors"); len(elem) >= l && elem[0:l] == "sensors" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								switch r.Method {
-								case "GET":
-									s.handleGetSensorsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn15AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/"
+							case 'm': // Prefix: "metrics/"
 
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								if l := len("metrics/"); len(elem) >= l && elem[0:l] == "metrics/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
-								// Param: "sensorId"
-								// Match until "/"
+								// Param: "metric"
+								// Leaf parameter, slashes are prohibited
 								idx := strings.IndexByte(elem, '/')
-								if idx < 0 {
-									idx = len(elem)
+								if idx >= 0 {
+									break
 								}
-								args[1] = elem[:idx]
-								elem = elem[idx:]
+								args[1] = elem
+								elem = ""
 
 								if len(elem) == 0 {
+									// Leaf node.
 									switch r.Method {
-									case "PATCH":
-										s.handleEditSensorRequest([2]string{
+									case "GET":
+										s.handleGetDeviceMetricsByNameRequest([2]string{
 											args[0],
 											args[1],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "PATCH",
-											allowedHeaders: rn5AllowedHeaders,
+											allowedMethods: "GET",
+											allowedHeaders: rn8AllowedHeaders,
 											acceptPost:     "",
-											acceptPatch:    "application/json",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'n': // Prefix: "notifications"
+
+								if l := len("notifications"); len(elem) >= l && elem[0:l] == "notifications" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetDeviceNotificationsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn9AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'o': // Prefix: "online"
+
+								if l := len("online"); len(elem) >= l && elem[0:l] == "online" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetDeviceOnlineStatusRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn10AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 's': // Prefix: "sensors"
+
+								if l := len("sensors"); len(elem) >= l && elem[0:l] == "sensors" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleGetSensorsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn15AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
 										})
 									}
 
 									return
 								}
 								switch elem[0] {
-								case '/': // Prefix: "/metrics/"
+								case '/': // Prefix: "/"
 
-									if l := len("/metrics/"); len(elem) >= l && elem[0:l] == "/metrics/" {
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
-									// Param: "metric"
-									// Leaf parameter, slashes are prohibited
+									// Param: "sensorId"
+									// Match until "/"
 									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
+									if idx < 0 {
+										idx = len(elem)
 									}
-									args[2] = elem
-									elem = ""
+									args[1] = elem[:idx]
+									elem = elem[idx:]
 
 									if len(elem) == 0 {
-										// Leaf node.
 										switch r.Method {
-										case "GET":
-											s.handleGetSensorMetricsByNameRequest([3]string{
+										case "PATCH":
+											s.handleEditSensorRequest([2]string{
 												args[0],
 												args[1],
-												args[2],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn14AllowedHeaders,
+												allowedMethods: "PATCH",
+												allowedHeaders: rn5AllowedHeaders,
 												acceptPost:     "",
-												acceptPatch:    "",
+												acceptPatch:    "application/json",
 											})
 										}
 
 										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/metrics/"
+
+										if l := len("/metrics/"); len(elem) >= l && elem[0:l] == "/metrics/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "metric"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
+											break
+										}
+										args[2] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetSensorMetricsByNameRequest([3]string{
+													args[0],
+													args[1],
+													args[2],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn14AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
 									}
 
 								}
@@ -716,84 +800,109 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'd': // Prefix: "devices"
+			case 'd': // Prefix: "device"
 
-				if l := len("devices"); len(elem) >= l && elem[0:l] == "devices" {
+				if l := len("device"); len(elem) >= l && elem[0:l] == "device" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					switch method {
-					case "GET":
-						r.name = GetDevicesOperation
-						r.summary = ""
-						r.operationID = "GetDevices"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v2/devices"
-						r.args = args
-						r.count = 0
-						return r, true
-					case "POST":
-						r.name = ConnectDeviceOperation
-						r.summary = ""
-						r.operationID = "ConnectDevice"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v2/devices"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
+					break
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case '-': // Prefix: "-notifications/"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("-notifications/"); len(elem) >= l && elem[0:l] == "-notifications/" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
-					// Param: "deviceId"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
+					if len(elem) == 0 {
+						break
 					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
+					switch elem[0] {
+					case 'r': // Prefix: "read"
+
+						if l := len("read"); len(elem) >= l && elem[0:l] == "read" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "POST":
+								r.name = MarkDeviceNotificationsReadOperation
+								r.summary = ""
+								r.operationID = "MarkDeviceNotificationsRead"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v2/device-notifications/read"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'u': // Prefix: "unread-count"
+
+						if l := len("unread-count"); len(elem) >= l && elem[0:l] == "unread-count" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "POST":
+								r.name = GetUnreadDeviceNotificationsCountOperation
+								r.summary = ""
+								r.operationID = "GetUnreadDeviceNotificationsCount"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v2/device-notifications/unread-count"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 's': // Prefix: "s"
+
+					if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+						elem = elem[l:]
+					} else {
+						break
+					}
 
 					if len(elem) == 0 {
 						switch method {
-						case "DELETE":
-							r.name = RemoveDeviceOperation
-							r.summary = ""
-							r.operationID = "RemoveDevice"
-							r.operationGroup = ""
-							r.pathPattern = "/api/v2/devices/{deviceId}"
-							r.args = args
-							r.count = 1
-							return r, true
 						case "GET":
-							r.name = GetDeviceOperation
+							r.name = GetDevicesOperation
 							r.summary = ""
-							r.operationID = "GetDevice"
+							r.operationID = "GetDevices"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v2/devices/{deviceId}"
+							r.pathPattern = "/api/v2/devices"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
-						case "PATCH":
-							r.name = EditDeviceOperation
+						case "POST":
+							r.name = ConnectDeviceOperation
 							r.summary = ""
-							r.operationID = "EditDevice"
+							r.operationID = "ConnectDevice"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v2/devices/{deviceId}"
+							r.pathPattern = "/api/v2/devices"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
 						default:
 							return
@@ -808,143 +917,87 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
+						// Param: "deviceId"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
 						if len(elem) == 0 {
-							break
+							switch method {
+							case "DELETE":
+								r.name = RemoveDeviceOperation
+								r.summary = ""
+								r.operationID = "RemoveDevice"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v2/devices/{deviceId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							case "GET":
+								r.name = GetDeviceOperation
+								r.summary = ""
+								r.operationID = "GetDevice"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v2/devices/{deviceId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							case "PATCH":
+								r.name = EditDeviceOperation
+								r.summary = ""
+								r.operationID = "EditDevice"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v2/devices/{deviceId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
 						}
 						switch elem[0] {
-						case 'm': // Prefix: "metrics/"
+						case '/': // Prefix: "/"
 
-							if l := len("metrics/"); len(elem) >= l && elem[0:l] == "metrics/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "metric"
-							// Leaf parameter, slashes are prohibited
-							idx := strings.IndexByte(elem, '/')
-							if idx >= 0 {
-								break
-							}
-							args[1] = elem
-							elem = ""
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = GetDeviceMetricsByNameOperation
-									r.summary = ""
-									r.operationID = "GetDeviceMetricsByName"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v2/devices/{deviceId}/metrics/{metric}"
-									r.args = args
-									r.count = 2
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'n': // Prefix: "notifications"
-
-							if l := len("notifications"); len(elem) >= l && elem[0:l] == "notifications" {
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
 							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = GetDeviceNotificationsOperation
-									r.summary = ""
-									r.operationID = "GetDeviceNotifications"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v2/devices/{deviceId}/notifications"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'o': // Prefix: "online"
-
-							if l := len("online"); len(elem) >= l && elem[0:l] == "online" {
-								elem = elem[l:]
-							} else {
 								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = GetDeviceOnlineStatusOperation
-									r.summary = ""
-									r.operationID = "GetDeviceOnlineStatus"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v2/devices/{deviceId}/online"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 's': // Prefix: "sensors"
-
-							if l := len("sensors"); len(elem) >= l && elem[0:l] == "sensors" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								switch method {
-								case "GET":
-									r.name = GetSensorsOperation
-									r.summary = ""
-									r.operationID = "GetSensors"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v2/devices/{deviceId}/sensors"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/"
+							case 'm': // Prefix: "metrics/"
 
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								if l := len("metrics/"); len(elem) >= l && elem[0:l] == "metrics/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
-								// Param: "sensorId"
-								// Match until "/"
+								// Param: "metric"
+								// Leaf parameter, slashes are prohibited
 								idx := strings.IndexByte(elem, '/')
-								if idx < 0 {
-									idx = len(elem)
+								if idx >= 0 {
+									break
 								}
-								args[1] = elem[:idx]
-								elem = elem[idx:]
+								args[1] = elem
+								elem = ""
 
 								if len(elem) == 0 {
+									// Leaf node.
 									switch method {
-									case "PATCH":
-										r.name = EditSensorOperation
+									case "GET":
+										r.name = GetDeviceMetricsByNameOperation
 										r.summary = ""
-										r.operationID = "EditSensor"
+										r.operationID = "GetDeviceMetricsByName"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v2/devices/{deviceId}/sensors/{sensorId}"
+										r.pathPattern = "/api/v2/devices/{deviceId}/metrics/{metric}"
 										r.args = args
 										r.count = 2
 										return r, true
@@ -952,39 +1005,148 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										return
 									}
 								}
-								switch elem[0] {
-								case '/': // Prefix: "/metrics/"
 
-									if l := len("/metrics/"); len(elem) >= l && elem[0:l] == "/metrics/" {
+							case 'n': // Prefix: "notifications"
+
+								if l := len("notifications"); len(elem) >= l && elem[0:l] == "notifications" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetDeviceNotificationsOperation
+										r.summary = ""
+										r.operationID = "GetDeviceNotifications"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/devices/{deviceId}/notifications"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'o': // Prefix: "online"
+
+								if l := len("online"); len(elem) >= l && elem[0:l] == "online" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetDeviceOnlineStatusOperation
+										r.summary = ""
+										r.operationID = "GetDeviceOnlineStatus"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/devices/{deviceId}/online"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 's': // Prefix: "sensors"
+
+								if l := len("sensors"); len(elem) >= l && elem[0:l] == "sensors" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = GetSensorsOperation
+										r.summary = ""
+										r.operationID = "GetSensors"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/devices/{deviceId}/sensors"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
-									// Param: "metric"
-									// Leaf parameter, slashes are prohibited
+									// Param: "sensorId"
+									// Match until "/"
 									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
+									if idx < 0 {
+										idx = len(elem)
 									}
-									args[2] = elem
-									elem = ""
+									args[1] = elem[:idx]
+									elem = elem[idx:]
 
 									if len(elem) == 0 {
-										// Leaf node.
 										switch method {
-										case "GET":
-											r.name = GetSensorMetricsByNameOperation
+										case "PATCH":
+											r.name = EditSensorOperation
 											r.summary = ""
-											r.operationID = "GetSensorMetricsByName"
+											r.operationID = "EditSensor"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v2/devices/{deviceId}/sensors/{sensorId}/metrics/{metric}"
+											r.pathPattern = "/api/v2/devices/{deviceId}/sensors/{sensorId}"
 											r.args = args
-											r.count = 3
+											r.count = 2
 											return r, true
 										default:
 											return
 										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/metrics/"
+
+										if l := len("/metrics/"); len(elem) >= l && elem[0:l] == "/metrics/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "metric"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
+											break
+										}
+										args[2] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetSensorMetricsByNameOperation
+												r.summary = ""
+												r.operationID = "GetSensorMetricsByName"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/devices/{deviceId}/sensors/{sensorId}/metrics/{metric}"
+												r.args = args
+												r.count = 3
+												return r, true
+											default:
+												return
+											}
+										}
+
 									}
 
 								}

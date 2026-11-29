@@ -190,6 +190,12 @@ func encodeGetSensorsResponse(response *GetSensorsOK, w http.ResponseWriter) err
 	return nil
 }
 
+func encodeGetUnreadDeviceNotificationsCountResponse(response *GetUnreadDeviceNotificationsCountOK, w http.ResponseWriter) error {
+	w.WriteHeader(200)
+
+	return nil
+}
+
 func encodeLoginUserResponse(response *LoginResponseOK, w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -199,6 +205,12 @@ func encodeLoginUserResponse(response *LoginResponseOK, w http.ResponseWriter) e
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
+
+	return nil
+}
+
+func encodeMarkDeviceNotificationsReadResponse(response *MarkDeviceNotificationsReadOK, w http.ResponseWriter) error {
+	w.WriteHeader(200)
 
 	return nil
 }
