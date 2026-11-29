@@ -994,7 +994,7 @@ func (s *Server) handleGetDeviceOnlineStatusRequest(args [1]string, argsEscaped 
 
 	var rawBody []byte
 
-	var response *GetOnlineResponseOK
+	var response GetDeviceOnlineStatusRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1015,7 +1015,7 @@ func (s *Server) handleGetDeviceOnlineStatusRequest(args [1]string, argsEscaped 
 		type (
 			Request  = struct{}
 			Params   = GetDeviceOnlineStatusParams
-			Response = *GetOnlineResponseOK
+			Response = GetDeviceOnlineStatusRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

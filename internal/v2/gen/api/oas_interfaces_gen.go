@@ -4,3 +4,7 @@ package api
 type ConnectDeviceRes interface {
 	connectDeviceRes()
 }
+
+type GetDeviceOnlineStatusRes interface {
+	getDeviceOnlineStatusRes()
+}

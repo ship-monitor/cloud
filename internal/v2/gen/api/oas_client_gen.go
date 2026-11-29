@@ -49,7 +49,7 @@ type Invoker interface {
 	// GetDeviceOnlineStatus invokes GetDeviceOnlineStatus operation.
 	//
 	// GET /api/v2/devices/{deviceId}/online
-	GetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (*GetOnlineResponseOK, error)
+	GetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (GetDeviceOnlineStatusRes, error)
 	// GetDevices invokes GetDevices operation.
 	//
 	// GET /api/v2/devices
@@ -801,12 +801,12 @@ func (c *Client) sendGetDeviceNotifications(ctx context.Context, params GetDevic
 // GetDeviceOnlineStatus invokes GetDeviceOnlineStatus operation.
 //
 // GET /api/v2/devices/{deviceId}/online
-func (c *Client) GetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (*GetOnlineResponseOK, error) {
+func (c *Client) GetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (GetDeviceOnlineStatusRes, error) {
 	res, err := c.sendGetDeviceOnlineStatus(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (res *GetOnlineResponseOK, err error) {
+func (c *Client) sendGetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (res GetDeviceOnlineStatusRes, err error) {
 
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string

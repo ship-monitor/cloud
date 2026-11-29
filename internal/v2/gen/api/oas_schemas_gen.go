@@ -248,6 +248,11 @@ func (s *GetDeviceNotificationsOK) SetPagination(val Pagination) {
 	s.Pagination = val
 }
 
+// GetDeviceOnlineStatusNoContent is response for GetDeviceOnlineStatus operation.
+type GetDeviceOnlineStatusNoContent struct{}
+
+func (*GetDeviceOnlineStatusNoContent) getDeviceOnlineStatusRes() {}
+
 type GetDevicesOK struct {
 	Devices []Device `json:"devices"`
 }
@@ -286,6 +291,8 @@ func (s *GetOnlineResponseOK) SetOnline(val bool) {
 func (s *GetOnlineResponseOK) SetLastSeen(val time.Time) {
 	s.LastSeen = val
 }
+
+func (*GetOnlineResponseOK) getDeviceOnlineStatusRes() {}
 
 type GetSensorsOK struct {
 	Sensors []Sensor `json:"sensors"`

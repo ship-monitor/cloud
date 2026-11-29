@@ -243,7 +243,7 @@ func (h *Handler) EditDevice(
 func (h *Handler) GetDeviceOnlineStatus(
 	ctx context.Context,
 	params api.GetDeviceOnlineStatusParams,
-) (*api.GetOnlineResponseOK, error) {
+) (api.GetDeviceOnlineStatusRes, error) {
 	actor, err := currentActor(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("get actor: %w", err)
@@ -259,7 +259,7 @@ func (h *Handler) GetDeviceOnlineStatus(
 	}
 
 	if errors.Is(err, device.ErrNoHeartbeat) {
-		return nil, errNoDeviceHeartbeat
+		return &api.GetDeviceOnlineStatusNoContent{}, nil
 	}
 
 	if err != nil {

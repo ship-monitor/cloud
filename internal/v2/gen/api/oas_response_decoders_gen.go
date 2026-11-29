@@ -500,7 +500,7 @@ func decodeGetDeviceNotificationsResponse(resp *http.Response) (res *GetDeviceNo
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetDeviceOnlineStatusResponse(resp *http.Response) (res *GetOnlineResponseOK, _ error) {
+func decodeGetDeviceOnlineStatusResponse(resp *http.Response) (res GetDeviceOnlineStatusRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -537,6 +537,9 @@ func decodeGetDeviceOnlineStatusResponse(resp *http.Response) (res *GetOnlineRes
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
+	case 204:
+		// Code 204.
+		return &GetDeviceOnlineStatusNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *BadResponseStatusCode, err error) {

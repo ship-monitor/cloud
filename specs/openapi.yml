@@ -189,6 +189,8 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/GetOnlineResponseOK"
+        "204":
+          description: "No heartbeat record was provided yet"
         default:
           $ref: "#/components/responses/BadResponse"
 

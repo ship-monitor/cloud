@@ -92,17 +92,28 @@ func encodeGetDeviceNotificationsResponse(response *GetDeviceNotificationsOK, w 
 	return nil
 }
 
-func encodeGetDeviceOnlineStatusResponse(response *GetOnlineResponseOK, w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
+func encodeGetDeviceOnlineStatusResponse(response GetDeviceOnlineStatusRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *GetOnlineResponseOK:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
 
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetDeviceOnlineStatusNoContent:
+		w.WriteHeader(204)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
 	}
-
-	return nil
 }
 
 func encodeGetDevicesResponse(response *GetDevicesOK, w http.ResponseWriter) error {

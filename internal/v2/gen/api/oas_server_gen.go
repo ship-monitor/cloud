@@ -35,7 +35,7 @@ type Handler interface {
 	// GetDeviceOnlineStatus implements GetDeviceOnlineStatus operation.
 	//
 	// GET /api/v2/devices/{deviceId}/online
-	GetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (*GetOnlineResponseOK, error)
+	GetDeviceOnlineStatus(ctx context.Context, params GetDeviceOnlineStatusParams) (GetDeviceOnlineStatusRes, error)
 	// GetDevices implements GetDevices operation.
 	//
 	// GET /api/v2/devices

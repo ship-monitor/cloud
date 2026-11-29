@@ -395,6 +395,9 @@ const (
           "200": {
             "$ref": "#/components/responses/GetOnlineResponseOK"
           },
+          "204": {
+            "description": "No heartbeat record was provided yet"
+          },
           "default": {
             "$ref": "#/components/responses/BadResponse"
           }
@@ -1433,6 +1436,8 @@ paths:
             responses:
                 "200":
                     $ref: '#/components/responses/GetOnlineResponseOK'
+                "204":
+                    description: No heartbeat record was provided yet
                 default:
                     $ref: '#/components/responses/BadResponse'
             security:
@@ -1967,8 +1972,8 @@ tags:
         description: Meta endpoints
 `
 
-	specJSONETag = "\"5e62e2c6f8b43c1a897cd0d7f20c62af\""
-	specYAMLETag = "\"38b887588892b5863e1d02c82b66622f\""
+	specJSONETag = "\"a9fbb88b723e875479cd1a77f13b9491\""
+	specYAMLETag = "\"c8a623c1bddfa906103c8f762d5cc3a8\""
 )
 
 // SpecJSON returns a copy of the embedded OpenAPI document encoded as JSON.
